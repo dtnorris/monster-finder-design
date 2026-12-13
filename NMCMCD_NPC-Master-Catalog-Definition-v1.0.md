@@ -1,8 +1,8 @@
-# NPC Master Catalog (NMC) Definition — v1.0
+# NPC Master Catalog (NMC) Definition — v1.0.1
 
 **Status:** Accepted
 **Date:** 2026-12-13  
-**Schema baseline:** `NMC_NPC-Master-Catalog_v0.2.xlsx`, `Sheet1`, row 1  
+**Schema baseline:** `NMC_NPC-Master-Catalog_v0.2.1.xlsx`, `Sheet1`, row 1  
 **Schema shape:** 49 named fields, 51 worksheet positions (A–AY, including empty
 spacers M and Z).
 
@@ -47,8 +47,9 @@ conventions govern book identity and `5e Kind`.
 
 ### Header names
 
-Exact names and order in the baseline workbook, including capitalization,
-spaces and punctuation.
+Use the exact header names and order in §4, including capitalization,
+spaces and punctuation. The first four columns are `NPC-ID` (A), `Name` (B),
+`Page` (C) and `Source Book` (D).
 
 ### Spacers
 
@@ -94,7 +95,7 @@ not a number or Boolean.
 
 ### Required identity
 
-`NPC-ID`, `Name`, `Source Book` and `Page` must be present for a released row.
+`NPC-ID`, `Name`, `Page` and `Source Book` must be present for a released row.
 
 ### Source fidelity
 
@@ -127,9 +128,9 @@ source. Keep evidence and the origin of a particular value in pipeline metadata.
 
 ## 4. Canonical column dictionary
 
-Types below describe non-missing values; the null and not-applicable conventions
-in §3 apply to every field. The source workbook contains headers only, not
-sample data.
+The numbered entries follow the logical export order. Excel column letters
+include the gaps at M and Z. Types describe populated values. The conventions
+in §3 apply to every field. The baseline workbook contains headers only.
 
 ### 4.1 NPC-ID
 
@@ -153,9 +154,30 @@ Exact published creature or NPC stat-block name, retaining meaningful variant
 titles, punctuation and spelling. Do not replace it with a normalized family
 name.
 
-### 4.3 Type
+### 4.3 Page
 
 - Excel column: C
+- Type: Text; required
+- Origin: Published / locator
+
+Printed source page number. If the entry spans multiple pages, use the
+starting page. Do not substitute PDF viewer page numbers or Markdown line
+numbers. Preserve printed numbering labels; record unresolved pagination
+in extraction metadata.
+
+### 4.4 Source Book
+
+- Excel column: D
+- Type: Text; required
+- Origin: Library metadata
+
+Exact Source Book reference using the same naming convention as the AMC / Book
+Library. Must resolve uniquely to the specific publication or edition and its
+authoritative source file. No separate Source File column is required.
+
+### 4.5 Type
+
+- Excel column: E
 - Type: Single label
 - Origin: Published / normalized
 
@@ -164,9 +186,9 @@ vocabulary below; preserve a documented nonstandard type rather than forcing
 it into an unsupported classification. Do not include size, alignment, subtype
 or swarm size here.
 
-### 4.4 Subtype / Tags
+### 4.6 Subtype / Tags
 
-- Excel column: D
+- Excel column: F
 - Type: Text list
 - Origin: Published
 
@@ -175,9 +197,9 @@ taxonomic qualifiers. Exclude inferred family, tactical role, alignment and
 mechanical capabilities. Preserve source-specific tags; an explicitly untagged
 complete entry is `None`.
 
-### 4.5 CR
+### 4.7 CR
 
-- Excel column: E
+- Excel column: G
 - Type: Nonnegative number
 - Origin: Published
 
@@ -185,9 +207,9 @@ Published challenge rating (CR), not an estimated or converted CR. Store
 fractions numerically (1/8 = 0.125, 1/4 = 0.25, 1/2 = 0.5). Preserve CR 0.
 Do not substitute an encounter level or another ruleset’s difficulty rating.
 
-### 4.6 Size
+### 4.8 Size
 
-- Excel column: F
+- Excel column: H
 - Type: Single label
 - Origin: Published / normalized
 
@@ -196,9 +218,9 @@ Medium, Large, Huge or Gargantuan; preserve documented nonstandard or
 multiple-size expressions when no primary size is specified. For a swarm, use
 the size of the stat block, not of individual members.
 
-### 4.7 Speed
+### 4.9 Speed
 
-- Excel column: G
+- Excel column: I
 - Type: Nonnegative integer; ft.
 - Origin: Derived
 
@@ -207,9 +229,9 @@ Climbing Speed and Burrowing Speed. Store the maximum numeric value exactly; do
 not assume walking is primary. Hover is not a speed. Compute only when the
 maximum is established; see movement rules.
 
-### 4.8 HP
+### 4.10 HP
 
-- Excel column: H
+- Excel column: J
 - Type: Nonnegative integer
 - Origin: Published
 
@@ -217,9 +239,9 @@ Published average or fixed hit points for the primary stat block. Do not roll
 hit dice, substitute maximum HP, include temporary HP, or silently recalculate
 a missing average.
 
-### 4.9 HD
+### 4.11 HD
 
-- Excel column: I
+- Excel column: K
 - Type: Text
 - Origin: Published
 
@@ -227,36 +249,15 @@ Complete published hit dice expression, including the signed HP modifier when
 present (e.g., `6d8 + 12`). Retain the die size and number of dice. Do not
 derive dice from HP or a presumed size rule.
 
-### 4.10 AC
+### 4.12 AC
 
-- Excel column: J
+- Excel column: L
 - Type: Nonnegative integer
 - Origin: Published
 
 Primary published Armor Class (AC), before situational or temporary modifiers.
 If multiple ACs appear without an identifiable primary value, leave unknown
 and retain details in source.
-
-### 4.11 Source Book
-
-- Excel column: K
-- Type: Text; required
-- Origin: Library metadata
-
-Exact Source Book reference using the same naming convention as the AMC / Book
-Library. Must resolve uniquely to the specific publication or edition and its
-authoritative source file. No separate Source File column is required.
-
-### 4.12 Page
-
-- Excel column: L
-- Type: Text; required
-- Origin: Published / locator
-
-Printed source page number. If the entry spans multiple pages, use the
-starting page. Do not substitute PDF viewer page numbers or Markdown line
-numbers. Preserve printed numbering labels; record unresolved pagination
-in extraction metadata.
 
 ### 4.13 Complexity
 
@@ -643,8 +644,8 @@ incorporeality or visual appearance.
   is necessary. If all applicable modes are known and zero, Speed is 0.
   If unknown modes prevent establishing the maximum, leave Speed unknown.
   If no mode is applicable, Speed is `N/A`.
-- `Hover` is independent and excluded from this maximum. The workbook places
-  `Speed` at G (F is `Size`); preserve the current order.
+- Store `Speed` in I. Use the five movement speeds in AT–AX to calculate the
+  maximum. Exclude `Hover` (AY), which records a separate Boolean property.
 
 ### 5.2 Action and passive counts
 
@@ -740,6 +741,7 @@ Illustrative counting cases (abstract field values, not creature records):
 | `Unknown` | `None` | Blank |
 | `N/A` | `charmed` | 1 |
 | `N/A` | `N/A` | `N/A` |
+
 - Resistances, immunities and vulnerabilities are not mutually exclusive if the
   source supplies materially different conditions. Preserve such qualifications
   instead of silently resolving the source into an invented rule.
@@ -1048,9 +1050,9 @@ scheme.
 
 Schema-level acceptance for the initial implementation:
 
-1. Every logical header matches §4, in order, with no additions, omissions or
-   duplicates. Spreadsheet exports retain the two empty layout columns; logical
-   exports omit them.
+1. The workbook matches all 51 positions in `Sheet1!A1:AY1` of the baseline,
+   including blank columns M and Z. Logical exports contain exactly the 49
+   named fields in §4 order, with no additions, omissions or duplicates.
 2. Each row represents a qualifying source entry; required identity fields are
    present, `NPC-ID` is unique, and re-ingestion does not duplicate the entry or
    change its assigned identifier.
@@ -1086,12 +1088,10 @@ document.
 
 ## 8. Design decisions and review status
 
-### 8.1 Accepted design decisions
+### 8.1 Schema and field decisions
 
-The following decisions establish the initial canonical NMC contract:
-
-- Preserve all 49 named column headers, their order and the two worksheet
-  spacer positions in the v0.2 baseline workbook.
+- Preserve all 49 named headers in the order used by the v0.2.1 workbook.
+  Keep worksheet columns M and Z empty.
 - Maintain one row per independently usable published creature or NPC
   stat block.
 - Assign persistent, unique NPC identifiers.
@@ -1149,23 +1149,34 @@ compatibility or processing performance has yet been established.
 
 ### 8.3 Verification performed
 
-The original workbook headers were inspected during the schema design
-process. All 49 named fields and their ordering were retained throughout
-the subsequent definition revisions.
+All 49 field names and their Excel column letters in §4 match the v0.2.1
+workbook. Columns M and Z remain empty. The workbook contains no creature
+records, so this comparison verifies the layout only.
 
-The definition has undergone iterative owner review, including review
-of field selection, semantic definitions, mechanical counting rules,
-controlled vocabularies and document structure.
+Ten fields changed position relative to the v1.0 definition.
 
-The role vocabulary was compared against the published creature role
-taxonomy in Flee, Mortals! No representative corpus-wide extraction
-or classification calibration has yet been performed.
+| Field or group | v1.0 definition | v0.2.1 workbook |
+|---|---|---|
+| `Page` | L | C |
+| `Source Book` | K | D |
+| `Type`, `Subtype / Tags`, `CR`, `Size` | C–F | E–H |
+| `Speed`, `HP`, `HD`, `AC` | G–J | I–L |
+
+All other columns retain their positions. Field types, meanings, counting
+rules and controlled vocabularies are unchanged. When converting a catalog
+in the previous order, move each column’s values with its header. Check
+that each `NPC-ID` retains the same values by field name after reordering.
+
+The owner reviewed the v1.0 field selection, definitions, counting rules,
+vocabularies and document structure. The v1.0 review also compared the role
+vocabulary with the creature role taxonomy in *Flee, Mortals!* (pp. 1–2).
+Representative extraction and classification calibration remain outstanding.
 
 ### 8.4 Schema governance
 
-This definition is the canonical contract governing the initial NMC
-implementation. Column names, ordering, data types and semantic
-definitions are accepted and locked for this version.
+Owner acceptance makes this version the canonical contract for the initial
+NMC implementation. It fixes the column names, order, data types and field
+definitions for this version.
 
 Controlled vocabularies are closed for each approved version.
 Calibration may identify opportunities for refinement, but extraction
