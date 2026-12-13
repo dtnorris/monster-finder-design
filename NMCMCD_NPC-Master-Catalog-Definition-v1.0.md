@@ -1,6 +1,6 @@
-# NPC Master Catalog (NMC) Definition — v1.0.1-draft
+# NPC Master Catalog (NMC) Definition — v1.0.1
 
-**Status:** Draft  
+**Status:** Accepted
 **Date:** 2026-12-13  
 **Schema baseline:** `NMC_NPC-Master-Catalog_v0.2.1.xlsx`, `Sheet1`, row 1  
 **Schema shape:** 49 named fields, 51 worksheet positions (A–AY, including empty
