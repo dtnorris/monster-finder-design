@@ -4,7 +4,7 @@
 
 **Decision** — Process one book at a time through four logical phases grouped into
 three execution stages. The owner has accepted this structure. This document
-describes the accpeted design for implementation and review.
+describes the accepted design for implementation and review.
 
 The [NPC Master Catalog Definition](./NMCMCD_NPC-Master-Catalog-Definition-v1.0.1.md)
 (NMCMCD) governs which entries qualify, what each field means, and when a row
