@@ -14,6 +14,8 @@ compare them side by side and turn to either book for the full rules.
   each field means.
 - [Pipeline design][pipeline] describes how to identify entries, extract
   published facts and assess each creature, one book at a time.
+- [Operator interface][operator] shows the planned commands for running
+  each stage, reviewing changes and accepting a new catalog.
 - [Blank workbook][workbook] shows the catalog layout.
 
 ## Public tools, private libraries
@@ -31,5 +33,6 @@ Third-party books remain subject to their own terms.
 
 [definition]: ./NMCMCD_NPC-Master-Catalog-Definition-v1.0.1.md
 [pipeline]: ./NMC_Pipeline-structure-v1.0.md
+[operator]: ./NMC_Operator-interface-v1.0.md
 [workbook]: ./NMC_NPC-Master-Catalog_v0.2.1.xlsx
 [reader]: https://github.com/dtnorris/af-source-md
