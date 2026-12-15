@@ -309,5 +309,5 @@ pilot. Storage format, worker concurrency, model choice, prompt versions,
 exit code numbers and the exact decision file schema remain open.
 
 [pipeline]: ./NMC_Pipeline-structure-v1.0.md
-[definition]: ./NMCMCD_NPC-Master-Catalog-Definition-v1.1.md
+[definition]: ./NMCMCD_NPC-Master-Catalog-Definition-v1.0.1.md
 [template]: ./NMC_NPC-Master-Catalog_v0.2.1.xlsx

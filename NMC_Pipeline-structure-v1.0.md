@@ -6,7 +6,7 @@
 three execution stages. The owner has accepted this structure. This document
 describes the accpeted design for implementation and review.
 
-The [NPC Master Catalog Definition](./NMCMCD_NPC-Master-Catalog-Definition-v1.1.md)
+The [NPC Master Catalog Definition](./NMCMCD_NPC-Master-Catalog-Definition-v1.0.1.md)
 (NMCMCD) governs which entries qualify, what each field means, and when a row
 is complete. The [NMC v0.2.1 workbook](./NMC_NPC-Master-Catalog_v0.2.1.xlsx)
 provides the worksheet layout. This document governs the order of work, the
