@@ -1,10 +1,17 @@
-# NPC Master Catalog (NMC) Definition — v1.0.1
+# NPC Master Catalog (NMC) Definition — v1.1.0
 
 **Status:** Accepted
-**Date:** 2026-12-13  
-**Schema baseline:** `NMC_NPC-Master-Catalog_v0.2.1.xlsx`, `Sheet1`, row 1  
+**Date:** 2027-01-01
+
+**Schema baseline:** `NMC_NPC-Master-Catalog_v0.2.1.xlsx`, `Sheet1`, row 1
 **Schema shape:** 49 named fields, 51 worksheet positions (A–AY, including empty
 spacers M and Z).
+
+This revision supersedes v1.0.1 for subsequent ingestion. It changes the
+meaning of Speed and Legendary Actions and defers Lair Actions without
+changing any workbook header, order, position or data type. It records the
+owner's Stage 2 qualification decisions of 2027-01-01; it does not accept an
+extractor or catalog generation.
 
 ## 1. Purpose and scope
 
@@ -31,9 +38,10 @@ conventions govern book identity and `5e Kind`.
   primary/default statistics where identifiable. Do not synthesize an aggregate
   stat block.
 - A standalone template or lair-action supplement that is not independently
-  usable as a creature stat block is not a normal NMC row. It may enrich an
-  explicitly linked creature entry; otherwise retain it outside the NMC for
-  review. Do not invent creature statistics from a template.
+  usable as a creature stat block is not a normal NMC row. Keep standalone
+  lair material outside initial ingestion (§4.31); other shared material may
+  enrich an explicitly linked creature entry when applicable. Do not invent
+  creature statistics from a template.
 - `NPC-ID` identifies the source entry, not a conceptual species. A persistent
   mapping must distinguish separate same-name entries in the same book/page; use
   external entry-locator metadata where necessary. ID values follow the format
@@ -84,7 +92,9 @@ substitute for failed extraction.
 ### Blank
 
 Unknown, not evaluated, ambiguous or missing evidence. Do not guess; track
-the reason outside the NMC.
+the reason outside the NMC. Intentionally deferred fields are also blank, but
+record their deferred status rather than an extraction failure or unknown
+published value. Deferral is not a review exception.
 
 ### `N/A`
 
@@ -206,6 +216,9 @@ complete entry is `None`.
 Published challenge rating (CR), not an estimated or converted CR. Store
 fractions numerically (1/8 = 0.125, 1/4 = 0.25, 1/2 = 0.5). Preserve CR 0.
 Do not substitute an encounter level or another ruleset’s difficulty rating.
+Use `N/A` when the publisher's entry category is demonstrably level-based
+instead of CR-based (for example Flee, Mortals! companions and retainers).
+An unexplained absent CR is unknown, not zero or automatically `N/A`.
 
 ### 4.8 Size
 
@@ -224,10 +237,11 @@ the size of the stat block, not of individual members.
 - Type: Nonnegative integer; ft.
 - Origin: Derived
 
-Prime Speed: the maximum of Walking Speed, Flying Speed, Swimming Speed,
-Climbing Speed and Burrowing Speed. Store the maximum numeric value exactly; do
-not assume walking is primary. Hover is not a speed. Compute only when the
-maximum is established; see movement rules.
+Prime Speed: the maximum of normal Walking Speed and Flying Speed only.
+Store the maximum numeric value exactly; do not assume walking is primary.
+Swimming, climbing and burrowing remain available in their individual fields
+but do not contribute to Speed. Hover is not a speed. Compute only when the
+walking/flying maximum is established; see §5.1.
 
 ### 4.10 HP
 
@@ -237,7 +251,8 @@ maximum is established; see movement rules.
 
 Published average or fixed hit points for the primary stat block. Do not roll
 hit dice, substitute maximum HP, include temporary HP, or silently recalculate
-a missing average.
+a missing average. If only a level-dependent or other nonconstant HP formula
+is published, leave HP blank and retain the complete formula in evidence.
 
 ### 4.11 HD
 
@@ -247,7 +262,12 @@ a missing average.
 
 Complete published hit dice expression, including the signed HP modifier when
 present (e.g., `6d8 + 12`). Retain the die size and number of dice. Do not
-derive dice from HP or a presumed size rule.
+derive dice from HP or a presumed size rule. A published variable dice count
+can be stored as a complete symbolic text expression, such as
+`1d8 per retainer level` or `1d8 per caregiver level`, without evaluating it.
+Retain the source expression in evidence. Use `N/A` when the source rules
+establish that the entry has no Hit Dice (for example a Flee, Mortals! minion);
+leave blank when dice are merely missing or unresolved.
 
 ### 4.12 AC
 
@@ -257,7 +277,8 @@ derive dice from HP or a presumed size rule.
 
 Primary published Armor Class (AC), before situational or temporary modifiers.
 If multiple ACs appear without an identifiable primary value, leave unknown
-and retain details in source.
+and retain details in source. A nonconstant AC formula is not a fixed AC:
+leave AC blank and retain the formula in evidence.
 
 ### 4.13 Complexity
 
@@ -279,7 +300,9 @@ Primary intended role of the creature, supported by its published
 mechanics, description or explicit publisher designation. Select exactly
 one applicable label from the controlled vocabulary defined in §6.3.
 Use `None` or blank according to the assessment rules in that section.
-Do not infer solely from CR or creature type.
+Do not infer solely from CR or creature type. During Stage 2, preserve
+explicit publisher Role designations and their origin in field evidence;
+do not populate O until Stage 3.
 
 ### 4.15 Environment
 
@@ -375,7 +398,9 @@ adventure hooks or unsupported behavior.
 True if the entry explicitly grants spellcasting or the ability to cast a
 named spell, including innate or limited-use casting; False if a complete
 relevant source has no explicit spellcasting. Supernatural effects alone do
-not qualify. Do not list individual spells here.
+not qualify. An expressly designated spell option qualifies; a mention of a
+spell used by another creature or a supernatural power not designated as a
+spell does not. Do not list individual spells here.
 
 ### 4.24 5e Kind
 
@@ -426,7 +451,9 @@ turn or repetitions.
 
 Number of distinct published reaction options, including explicitly granted
 reaction options embedded in a trait when separable. Do not count general
-rules reactions not granted by the entry.
+rules reactions not granted by the entry, including generic opportunity
+attack substitutions; count only separately granted entry-specific reaction
+options.
 
 ### 4.29 # of Legendary A's
 
@@ -435,8 +462,13 @@ rules reactions not granted by the entry.
 - Origin: Published / counted
 
 Number of distinct published legendary-action options, including equivalent
-explicitly designated legendary actions in revised formats. Not the per-round
-budget, number of uses, or action-point cost.
+explicitly designated legendary actions in revised formats. For catalog
+counting only, also include distinctly designated Villain Actions contained
+in the accepted stat block (including the Flee, Mortals! action-oriented
+format). Preserve the original designation and rules in evidence; this is
+not a claim that the mechanics are interchangeable. Count distinct options,
+not the per-round budget, number of uses, or action-point cost. Do not
+double-count repeated options within this catalog category.
 
 ### 4.30 # of Legendary Resistances
 
@@ -447,17 +479,29 @@ budget, number of uses, or action-point cost.
 Published number of legendary resistance uses in the primary/default
 configuration, not the number of traits bearing that name. Do not sum
 alternative configurations or convert other reroll or saving-throw features
-into legendary resistance.
+into legendary resistance. The Villain Action mapping in §4.29 does not
+extend to differently designated saving-throw features, even if mechanically
+similar.
 
 ### 4.31 # of Lair A's
 
 - Excel column: AG
 - Type: Nonnegative integer
-- Origin: Published / counted
+- Origin: Published / counted; deferred
 
-Number of distinct published lair-action options explicitly associated with the
-creature, including source-linked shared lair actions. Not the number usable
-per round. Exclude regional effects that are not lair actions.
+Reserved for a future count of distinct published lair-action options
+explicitly associated with the creature, not uses per round or regional
+effects. Leave AG intentionally blank for every initial-ingestion row,
+whether or not lair actions appear in the stat block. Do not search for,
+resolve or count linked lair material in initial enrichment. Preserve
+already accepted source locators privately without extending or changing
+identity boundaries. Do not reclassify lair options into other action or
+passive counts.
+
+A later, separately approved book-level pass may identify and associate lair
+rules programmatically, validate explicit associations and complete spans,
+and populate AG under a reviewed versioned contract. Do not infer associations
+from names, family or environment alone. AG deferral does not block completion.
 
 ### 4.32 # of Passives
 
@@ -638,24 +682,34 @@ incorporeality or visual appearance.
   for an incomplete or ambiguous source, leave unknown. For a system where the
   mode is not applicable use `N/A`. Do not use 0 simply because a conversion
   failed.
-- `Speed = max(Walking Speed, Flying Speed, Swimming Speed, Climbing Speed,
-  Burrowing Speed)` over applicable known values. Multiple movement modes
-  may share the maximum value; no movement mode selection or tie-breaking
-  is necessary. If all applicable modes are known and zero, Speed is 0.
-  If unknown modes prevent establishing the maximum, leave Speed unknown.
-  If no mode is applicable, Speed is `N/A`.
-- Store `Speed` in I. Use the five movement speeds in AT–AX to calculate the
-  maximum. Exclude `Hover` (AY), which records a separate Boolean property.
+- `Speed = max(Walking Speed, Flying Speed)` over the applicable walking
+  and flying values only. Equal values require no tie-breaker. If all
+  applicable walking/flying modes are known and zero, Speed is 0 (including a
+  swim-only entry with confirmed zero walking and flying speeds). If an
+  unknown walking or flying value prevents establishing the maximum, leave
+  Speed blank. If neither walking nor flying is applicable, Speed is `N/A`.
+- Store `Speed` in I, derived solely from AT and AU. Still extract Swimming
+  Speed, Climbing Speed, Burrowing Speed and Hover in AV–AY. Their values
+  or unknown status do not affect the calculated maximum.
 
 ### 5.2 Action and passive counts
 
 - Count distinct source-granted options, not attacks delivered, action-point
   costs, rounds, available uses or repetitions. A fully documented absence is 0.
-  Leave the count unknown if incomplete extraction or inaccessible linked rules
-  prevent an exact count.
+  Leave an active count unknown if incomplete extraction or inaccessible
+  applicable evidence prevents an exact count. AG is deferred, not an active
+  count or an unknown requiring review.
 - Classify by explicitly stated action economy rather than relying solely on a
   layout heading. Do not count standard universal combat actions unless the stat
-  block presents them as its own options.
+  block presents them as its own options. Exclude generic opportunity-attack
+  substitutions; count an extra reaction only when separately granted as an
+  entry-specific option.
+- Count distinct level-gated options published for the same profile, including
+  companion/retainer signature attacks and features. Use the stated action
+  economy (including the applicable publisher rules); retain level and usage
+  requirements in evidence. Do not select an arbitrary character level or
+  count extra attacks per use as extra options. Do not count features granted
+  only to a caregiver, mentor, ally or other creature as the NPC's options.
 - Exclude Multiattack from the action count, as it represents a combination
   or repetition of underlying attack options rather than an additional
   distinct action. Count each distinct underlying attack option once,
@@ -665,11 +719,17 @@ incorporeality or visual appearance.
 - Count spellcasting as one action option when the source presents a single
   spellcasting action; do not add one action for every listed spell. If a
   spellcasting trait is instead passive/trait-form, count it in `# of Passives`
-  where appropriate. `Spellcasting` remains an independent Boolean.
-- Count legendary and lair options separately from regular actions. If an option
-  can genuinely be used in two explicitly granted action-economy contexts, count
-  it in each context; do not double-count a repeated mention within the same
-  context.
+  where appropriate. When spells are independently granted in a utility
+  section instead of one named spellcasting action, count each distinct
+  option by its explicit casting time (action, bonus action or reaction).
+  Exclude longer-than-one-action casting from these counts and retain it in
+  evidence. A missing casting-time designation must not be invented.
+  `Spellcasting` remains an independent Boolean.
+- Count legendary options separately from regular actions, including in-block
+  Villain Actions under the explicit mapping in §4.29. If an option can
+  genuinely be used in two explicitly granted active action-economy contexts,
+  count it in each context; do not double-count a repeated mention within the
+  same context. Lair options belong to deferred AG, not an active count.
 - `# of Legendary Resistances` is the primary published use allowance (including
   any explicitly stated recharge schedule in source metadata), not a count of
   options. If conditional alternatives have no primary allowance, leave unknown.
@@ -678,13 +738,13 @@ incorporeality or visual appearance.
 - Do not count general rules text, regional effects, descriptive paragraphs,
   skill lists, damage modifiers or condition immunities as passive traits merely
   because they are not actions.
-- Explicitly linked shared lair options count for each applicable creature entry
-  once per distinct option. Do not infer associations from names, family or
-  environment.
-- No separate mythic-action or other nonstandard action count is introduced. If
-  the source explicitly classifies an option as legendary, count it there;
-  otherwise do not force it into a different action type. Preserve the exception
-  in source metadata.
+- Leave AG blank without inspecting or resolving lair references solely for
+  initial ingestion (§4.31). This applies even to an inline lair section.
+- No separate mythic-action or other nonstandard action count is introduced.
+  Apart from the approved in-block Villain Action mapping, include an option
+  in AE only when the source explicitly classifies it as legendary. Do not
+  force other nonstandard action types into a different category. Preserve
+  the original category in source metadata.
 
 ### 5.3 Damage and condition modifiers
 
@@ -754,8 +814,9 @@ Illustrative counting cases (abstract field values, not creature records):
   equivalent meanings in all rulesets. Preserve the library's `5e Kind` value
   and source context.
 - Do not derive HD from HP, ability scores from modifiers, or CR from other
-  statistics. Use a source-reported primary number or mark the field
-  unknown/inapplicable.
+  statistics. Use the source-reported primary value, including a complete
+  variable HD text expression where supported, or mark the field unknown or
+  inapplicable. Preserve nonconstant numeric formulas in evidence.
 - For counts and movement, use a nonnegative integer. For ability scores,
   preserve the published integer (normally nonnegative in 5e); do not silently
   clamp nonstandard values.
@@ -801,9 +862,10 @@ relevant ruleset, in its normal encounter context.
   multiple phases, or substantial tactical/administrative burden.
 
 Do not assign a high score simply because CR is high or the stat block is long.
-Evaluate the real mechanics, including spells and source-linked lair actions
-when available. Leave blank where evidence is inadequate. Calibrate on a
-reviewed sample; no automated formula or validated scorer is implied by this
+Evaluate the real mechanics, including spells and any already supplied
+source evidence. Do not require a new lair-rule search or resolution for
+initial assessment while AG is deferred. Leave blank where evidence is
+inadequate. Calibrate on a reviewed sample; no automated formula or validated scorer is implied by this
 rubric.
 
 ### 6.3 Role
@@ -1060,14 +1122,15 @@ Schema-level acceptance for the initial implementation:
    identifies the starting printed page of the entry. Entries with unresolved
    pagination must remain in staging until resolved.
 4. Numeric, Boolean and list fields satisfy their declared contracts. CR
-   fractions remain numeric. Known zero/False/None, blank/unknown and `N/A` are
-   distinguished.
-5. Speed equals the maximum under §5.1. Resistance and vulnerability counts
-   agree with Damage Modifiers; the immunity total agrees with both Damage
+   fractions remain numeric. Known zero/False/None, blank/unknown, intentional
+   deferral and `N/A` are distinguished in values and evidence.
+5. Speed equals the walking/flying maximum under §5.1. Resistance and
+   vulnerability counts agree with Damage Modifiers; the immunity total agrees with both Damage
    Modifiers and Condition Immunities under §5.3, including incomplete and
    inapplicable cases.
-6. Counts follow §5.2 and preserve distinctions between option counts and usage
-   allowances.
+6. Counts follow §5.2, including the in-block Villain Action mapping to AE,
+   and preserve distinctions between option counts and usage allowances.
+   Verify that AG is intentionally blank on every initial-ingestion row.
 7. Complexity is 1–5 when populated; discovery classifications are
    evidence-grounded and use reviewed labels. Role contains exactly one
    approved label or `None` when assessment is complete. Each completed
@@ -1080,9 +1143,9 @@ Schema-level acceptance for the initial implementation:
 
 Before full-corpus extraction, test these contracts on actual owned source
 entries covering original/revised 5e, A5E, Tales of the Valiant, nonstandard
-stat blocks, adventure NPCs, shared lair material, and source conversion gaps
-where applicable. Compare to the original authoritative source and review
-extraction consistency. No particular extraction model, identifier algorithm,
+stat blocks, adventure NPCs and source conversion gaps where applicable.
+Lair-rule discovery and counting qualification are deferred with AG. Compare
+to the original authoritative source and review extraction consistency. No particular extraction model, identifier algorithm,
 storage backend, test threshold or pipeline architecture is selected by this
 document.
 
@@ -1096,7 +1159,8 @@ document.
   stat block.
 - Assign persistent, unique NPC identifiers.
 - Separate Type from Subtype / Tags.
-- Calculate Speed as the maximum applicable published movement speed.
+- Calculate Speed as the maximum applicable normal walking or flying speed;
+  retain all other movement modes separately.
 - Preserve HP and HD as distinct mechanical properties.
 - Use Source Book to resolve the authoritative source file through the
   existing Book Library conventions.
@@ -1105,6 +1169,9 @@ document.
   stat blocks.
 - Exclude Multiattack from action counts while counting distinct
   underlying attack options individually.
+- Count in-block Villain Actions in AE while preserving source designation.
+- Leave Lair Actions (AG) blank throughout initial ingestion; qualify a
+  separate book-level association pass only if later authorized.
 - Combine damage and condition immunities in the immunity count while
   preserving their separate detailed representations.
 - Assess Complexity using a 1–5 scale consistent with the AMC.
@@ -1172,10 +1239,27 @@ vocabularies and document structure. The v1.0 review also compared the role
 vocabulary with the creature role taxonomy in *Flee, Mortals!* (pp. 1–2).
 Representative extraction and classification calibration remain outstanding.
 
-### 8.4 Schema governance
+### 8.4 Revision v1.1.0 (2027-01-01)
 
-Owner acceptance makes this version the canonical contract for the initial
-NMC implementation. It fixes the column names, order, data types and field
+The owner accepted the Stage 2 field interpretation decisions, with the
+following amendments to v1.0.1: Speed uses walking/flying only; explicitly
+designated in-block Villain Actions count in AE; lair discovery/counting is
+deferred and AG stays blank. Role is evidence-only during Stage 2; variable
+statistics, level-gated options, utility spell timing, opportunity-attack
+substitutions and legendary resistance distinctions follow §§4–5.
+
+The worksheet baseline and all 49 named fields remain unchanged. The previous
+definition remains available in Git history for historical reproducibility; the revised
+semantics govern new accepted enrichment only after implementation is
+qualified. Previously accepted identity-only generations require no migration.
+If prior enriched generations exist under the old semantics, identify affected
+I, AE and AG values for separate reviewed requalification; never rewrite them
+in place or silently clear unrelated accepted data.
+
+### 8.5 Schema governance
+
+Owner acceptance makes this version the canonical contract for new NMC
+ingestion. It fixes the column names, order, data types and field
 definitions for this version.
 
 Controlled vocabularies are closed for each approved version.
@@ -1195,4 +1279,3 @@ documented separately in the relevant pipeline specifications.
 
 Acceptance of this definition does not constitute acceptance of any
 subsequent extraction implementation or generated catalog.
-
