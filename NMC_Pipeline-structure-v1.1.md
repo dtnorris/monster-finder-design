@@ -1,12 +1,13 @@
-# NMC pipeline structure v1.0
+# NMC pipeline structure v1.1
 
-**Monster Finder · NPC Master Catalog · 2026-12-13**
+**Monster Finder · NPC Master Catalog · 2027-01-01**
 
 **Decision** — Process one book at a time through four logical phases grouped into
 three execution stages. The owner has accepted this structure. This document
-describes the accepted design for implementation and review.
+describes the accepted design for implementation and review, updated for the
+Stage 2 decisions in NMCMCD v1.1.0. It supersedes v1.0 for new enrichment.
 
-The [NPC Master Catalog Definition](./NMCMCD_NPC-Master-Catalog-Definition-v1.0.1.md)
+The [NPC Master Catalog Definition](./NMCMCD_NPC-Master-Catalog-Definition-v1.1.0.md)
 (NMCMCD) governs which entries qualify, what each field means, and when a row
 is complete. The [NMC v0.2.1 workbook](./NMC_NPC-Master-Catalog_v0.2.1.xlsx)
 provides the worksheet layout. This document governs the order of work, the
@@ -56,10 +57,10 @@ Column letters refer to `Sheet1!A1:AY1`. M and Z remain empty spacers.
 | Phase | Columns | Fields | Responsibility |
 | --- | --- | ---: | --- |
 | 1 | A–D | 4 | NPC-ID, Name, Page, Source Book |
-| 2 | E–L, X–Y, AA–AY | 35 | Core statistics, spellcasting, book metadata, action and defense counts, modifiers, immunities, abilities, and movement |
+| 2 | E–L, X–Y, AA–AF, AH–AY | 34 | Core statistics, spellcasting, book metadata, active action and defense counts, modifiers, immunities, abilities, and movement |
 | 3 | N, O, R, S | 4 | Complexity, Role, Capabilities, Category |
 | 4 | P, Q, U, V, W | 5 | Environment, Theme, Behavior, Social, Description |
-| Deferred | T | 1 | Creature Family stays blank throughout initial ingestion |
+| Deferred | T, AG | 2 | Creature Family and # of Lair A's stay blank throughout initial ingestion |
 
 ### Phase 1 — Identity extraction and catalog construction
 
@@ -80,22 +81,35 @@ any collision for explicit review before allocating additional identifiers.
 
 ### Phase 2 — Deterministic enrichment
 
-Use the accepted entry boundaries and book mapping to extract published values.
-Apply the NMCMCD counting and normalization rules. Derive Speed from the movement
-modes and defense counts from the underlying modifiers and immunities.
+Use the accepted identity mapping and half-open UTF-8 entry ranges directly;
+verify the bound source and per-profile hashes before extraction. Do not rerun
+identity discovery or editorial boundary reconciliation. Apply NMCMCD counting
+and normalization rules. Derive Speed from walking/flying only, retain all
+five movement modes and Hover, derive defenses from the modifier evidence, and
+include explicitly designated in-block Villain Actions in AE.
 
-When a publisher explicitly supplies a designation that maps unambiguously to
-an approved value, preserve it and its origin. For example, Phase 2 can record
-an explicit Role. Phase 3 then respects that evidence and flags any conflict
-for review. Each phase keeps unknown values distinct from confirmed absence
-and inapplicability. Missing evidence never justifies a zero.
+Account for 35 Stage 2 positions (E–L, X–Y and AA–AY): 34 active fields and
+deferred AG. Leave AG blank without searching for or resolving lair references,
+including when lair options occur inside a stat block. Preserve existing accepted
+links unchanged; a separate optional book-level pass may later qualify lair
+associations and counts. Do not force lair options into other counts.
+
+When a publisher supplies an explicit Role, preserve it and its origin in
+evidence only; leave O and other later-stage fields unchanged. Phase 3 respects
+that evidence and flags any conflict for review. Preserve distinctions among
+unknown, confirmed absence, inapplicability and intentional deferral. Missing
+evidence never justifies a zero. Record versioned field evidence, source ranges
+or rule references and reasons for legitimate nulls; bind it to the immutable
+generation and receipt, and preserve it on subsequent catalog advances. Neither
+Stage 1 nor Stage 2 makes model calls.
 
 ### Phases 3 and 4 — Independent assessments
 
 Prepare one versioned evidence package per entry. Include the accepted identity,
 validated facts, published stat block, relevant descriptive prose, and explicitly
-linked rules or shared material. Preserve source locations so a reviewer can
-check each claim.
+linked rules or shared material that are already available and relevant.
+Do not require a new lair-rule search or resolution for initial assessment.
+Preserve source locations so a reviewer can check each claim.
 
 - **Phase 3** assesses the burden of running the creature, its primary role,
   its distinctive mechanical capability, and the kind of entry.
@@ -119,6 +133,13 @@ At each acceptance point, compare the candidate with the current accepted
 catalog. Show the owner which entries and fields changed, what remains
 unresolved, and how the book's expected entries were accounted for. Keep
 source revisions, evidence, exceptions, and processing history outside the NMC.
+For enrichment, reconcile every accepted identity and every active or deferred
+position automatically. Compare a representative owner-reviewed sample to
+source and require matching expected outcomes; group recurring exceptions by
+rule/reason, surface new or consequential discrepancies for focused review,
+and report the full counts and affected IDs. Intentional deferrals and known,
+approved formula/null cases do not require individual manual decisions.
+Never treat an unreviewed parser failure as an approved null.
 
 Before adopting a successor, verify the saved workbook against the accepted
 inputs. Preserve existing IDs, unrelated books, and previously accepted values
@@ -129,7 +150,10 @@ usable.
 For a targeted correction, recheck the affected evidence and rerun only the
 dependent work. The book remains the unit of acceptance. A failed narrative
 request need not discard a valid mechanical assessment. A changed source
-boundary can invalidate both.
+boundary or changed source evidence can invalidate enrichment and both
+assessments; do not silently carry accepted enrichment forward on changed
+evidence. Preserve the previous accepted generation and require renewed review
+of affected dependent work.
 
 ## 4. First end-to-end checks
 
@@ -138,7 +162,11 @@ boundary can invalidate both.
 | Ingest one book, accept Stage 1, then ingest it again | The same entries retain their IDs. No duplicates appear and unassessed fields stay blank. |
 | Add another edition containing a same-name profile | Both entries remain independently discoverable with their own source references. |
 | Remove a required printed-page reference without providing other evidence | The unresolved entry stays in staging. The run reports the coverage gap. |
-| Repeat Stage 2 on unchanged evidence, then remove part of a movement line | The repeat yields the same fields. If the missing evidence makes the maximum speed uncertain, Speed stays blank and the reason is recorded. |
+| Identify, accept, enrich, review, explicitly accept, reopen, then repeat unchanged enrichment | The second enrichment reports NO CHANGES; identities and unrelated fields/books are unchanged. |
+| Remove part of a walking/flying declaration | If the walking/flying maximum is uncertain, Speed is blank with a reason; an unknown swim/climb/burrow value alone does not affect it. |
+| Include a higher swimming speed than both walking and flying | Speed is the walking/flying maximum; the swimming value is preserved. |
+| Include three distinct in-block Villain Actions and separate lair material | AE includes the three options; AG remains blank even if the lair reference is unavailable. Other counts are not inflated. |
+| Alter the source, accepted boundaries, base, workbook or field evidence after review | Refuse unsafe adoption; the previous accepted generation remains usable. |
 | Interrupt Phase 4 after Phase 3 succeeds | Resume Phase 4 from the same accepted evidence. Its request contains no Phase 3 output. |
 | Integrate the two assessments with a required Capabilities value missing | The affected row cannot be accepted as complete. The previous catalog remains available. |
 

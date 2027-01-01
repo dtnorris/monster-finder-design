@@ -18,6 +18,11 @@ compare them side by side and turn to either book for the full rules.
   each stage, reviewing changes and accepting a new catalog.
 - [Blank workbook][workbook] shows the catalog layout.
 
+The links above select NMCMCD v1.1.0 and the v1.1 workflow documents for
+Stage 2 and subsequent new ingestion. The v1.0.1 definition and v1.0 workflow
+documents remain available in Git history at the Stage 1 design baseline
+(`cad1e6ac88f7aa0e524e467deec9c5f93cca61c6`). The v0.2.1 workbook layout is unchanged.
+
 ## Public tools, private libraries
 
 This repository contains the design and blank template. The planned
@@ -31,8 +36,8 @@ use a small example you can share publicly.
 The [MIT license](./LICENSE) covers this repository's original material.
 Third-party books remain subject to their own terms.
 
-[definition]: ./NMCMCD_NPC-Master-Catalog-Definition-v1.0.1.md
-[pipeline]: ./NMC_Pipeline-structure-v1.0.md
-[operator]: ./NMC_Operator-interface-v1.0.md
+[definition]: ./NMCMCD_NPC-Master-Catalog-Definition-v1.1.0.md
+[pipeline]: ./NMC_Pipeline-structure-v1.1.md
+[operator]: ./NMC_Operator-interface-v1.1.md
 [workbook]: ./NMC_NPC-Master-Catalog_v0.2.1.xlsx
 [reader]: https://github.com/dtnorris/af-source-md
